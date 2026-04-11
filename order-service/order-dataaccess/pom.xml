@@ -8,4 +8,10 @@
     </parent>
     <artifactId>order-dataaccess</artifactId>
 
+    <dependencies>
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>order-application-service</artifactId>
+        </dependency>
+    </dependencies>
 </project>

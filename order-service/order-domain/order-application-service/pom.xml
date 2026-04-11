@@ -7,4 +7,11 @@
         <version>1.0</version>
     </parent>
     <artifactId>order-application-service</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>order-domain-core</artifactId>
+        </dependency>
+    </dependencies>
 </project>
