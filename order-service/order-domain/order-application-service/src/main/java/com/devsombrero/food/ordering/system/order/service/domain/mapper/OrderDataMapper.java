@@ -8,6 +8,7 @@ import com.devsombrero.food.ordering.system.order.service.domain.dto.create.Crea
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.request.OrderAddressRequest;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.request.OrderItemRequest;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.response.CreateOrderResponse;
+import com.devsombrero.food.ordering.system.order.service.domain.dto.track.response.TrackOrderResponse;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.OrderItem;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Product;
@@ -47,6 +48,14 @@ public class OrderDataMapper {
         return CreateOrderResponse.builder()
                 .orderTrackingId(order.getTrackingId().getValue())
                 .orderStatus(order.getOrderStatus())
+                .build();
+    }
+
+    public TrackOrderResponse orderToTrackOrderResponse(Order order) {
+        return TrackOrderResponse.builder()
+                .orderTrackingId(order.getTrackingId().getValue())
+                .orderStatus(order.getOrderStatus())
+                .failureMessages(order.getFailureMessages())
                 .build();
     }
 
