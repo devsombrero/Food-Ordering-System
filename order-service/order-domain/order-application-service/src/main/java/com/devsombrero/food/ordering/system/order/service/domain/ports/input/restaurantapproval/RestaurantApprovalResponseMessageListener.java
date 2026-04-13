@@ -1,0 +1,8 @@
+package com.devsombrero.food.ordering.system.order.service.domain.ports.input.restaurantapproval;
+
+import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.RestaurantApprovalResponse;
+
+public interface RestaurantApprovalResponseMessageListener {
+    void orderApproved(RestaurantApprovalResponse restaurantApprovalResponse);
+    void orderRejected(RestaurantApprovalResponse restaurantApprovalResponse);
+}
