@@ -10,9 +10,10 @@ import com.devsombrero.food.ordering.system.order.service.domain.entity.Restaura
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.exception.OrderDomainException;
 import com.devsombrero.food.ordering.system.order.service.domain.mapper.OrderDataMapper;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.outport.repository.CustomerRepository;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.outport.repository.OrderRepository;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.outport.repository.RestaurantRepository;
+import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.CustomerRepository;
+import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.OrderRepository;
+import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.RestaurantRepository;
+import com.devsombrero.food.ordering.system.order.service.domain.publisher.ApplicationDomainEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class OrderCreateCommandHandler {
     private final CustomerRepository customerRepository;
     private final OrderDataMapper orderDataMapper;
     private final RestaurantRepository restaurantRepository;
+    private final ApplicationDomainEventPublisher applicationDomainEventPublisher;
 
     @Transactional
     public CreateOrderResponse createOrder(CreateOrderCommand createOrderCommand) {
@@ -40,6 +42,7 @@ public class OrderCreateCommandHandler {
         OrderCreatedEvent orderCreatedEvent = orderDomainService.validateAndInitiate(order, restaurant);
         Order orderResult = saveOrder(order);
         log.info("Order is created with id: {}", orderResult.getId());
+        applicationDomainEventPublisher.publish(orderCreatedEvent);
         return orderDataMapper.orderToCreateOrderResponse(orderResult);
     }
 

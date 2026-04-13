@@ -1,4 +1,4 @@
-package com.devsombrero.food.ordering.system.order.service.domain.ports.outport.repository;
+package com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository;
 
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 
