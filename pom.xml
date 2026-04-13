@@ -21,6 +21,7 @@
     <module>order-service/order-dataaccess</module>
     <module>order-service/order-messaging</module>
       <module>common</module>
+    <module>infrastructure</module>
   </modules>
 
   <properties>

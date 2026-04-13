@@ -1,0 +1,9 @@
+version: '3.7'
+services:
+  init-kafka:
+    image: confluentinc/cp-kafka:${KAFKA_VERSION}
+    entrypoint: ["/bin/sh", "-c", "/scripts/init-kafka.sh"]
+    volumes:
+      - ./scripts/init-kafka.sh:/scripts/init-kafka.sh
+    networks:
+      - ${GLOBAL_NETWORK:-kafka}
