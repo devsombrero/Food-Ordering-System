@@ -1,7 +1,7 @@
-package com.devsombrero.food.order.service.dataaccess.customer.adapter;
+package com.devsombrero.food.ordering.system.service.dataaccess.customer.adapter;
 
-import com.devsombrero.food.order.service.dataaccess.customer.mapper.CustomerDataAccessMapper;
-import com.devsombrero.food.order.service.dataaccess.customer.repository.CustomerJpaRepository;
+import com.devsombrero.food.ordering.system.service.dataaccess.customer.mapper.CustomerDataAccessMapper;
+import com.devsombrero.food.ordering.system.service.dataaccess.customer.repository.CustomerJpaRepository;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Customer;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;

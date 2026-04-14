@@ -1,7 +1,7 @@
-package com.devsombrero.food.order.service.dataaccess.restaurant.repository;
+package com.devsombrero.food.ordering.system.service.dataaccess.restaurant.repository;
 
-import com.devsombrero.food.order.service.dataaccess.restaurant.entity.RestaurantEntity;
-import com.devsombrero.food.order.service.dataaccess.restaurant.entity.RestaurantEntityId;
+import com.devsombrero.food.ordering.system.service.dataaccess.restaurant.entity.RestaurantEntity;
+import com.devsombrero.food.ordering.system.service.dataaccess.restaurant.entity.RestaurantEntityId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

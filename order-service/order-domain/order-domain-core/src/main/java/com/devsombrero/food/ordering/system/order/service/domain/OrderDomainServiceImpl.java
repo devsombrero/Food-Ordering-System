@@ -4,7 +4,7 @@ import com.devsombrero.food.ordering.system.domain.logging.LoggerInterface;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Product;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Restaurant;
-import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCancelEvent;
+import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCancelledEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderPaidEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.exception.OrderDomainException;
@@ -46,10 +46,10 @@ public class OrderDomainServiceImpl implements OrderDomainService {
     }
 
     @Override
-    public OrderCancelEvent cancelOrderPayment(Order order, List<String> failuredMessages) {
+    public OrderCancelledEvent cancelOrderPayment(Order order, List<String> failuredMessages) {
         order.initCancel(failuredMessages);
         log.info("Order payment is cancelling for order id: {}", order.getId().getValue());
-        return new OrderCancelEvent(order, ZonedDateTime.now(UTC));
+        return new OrderCancelledEvent(order, ZonedDateTime.now(UTC));
     }
 
     @Override

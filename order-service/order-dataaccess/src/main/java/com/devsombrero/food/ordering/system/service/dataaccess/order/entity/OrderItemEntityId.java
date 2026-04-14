@@ -1,4 +1,4 @@
-package com.devsombrero.food.order.service.dataaccess.order.entity;
+package com.devsombrero.food.ordering.system.service.dataaccess.order.entity;
 
 import lombok.*;
 
