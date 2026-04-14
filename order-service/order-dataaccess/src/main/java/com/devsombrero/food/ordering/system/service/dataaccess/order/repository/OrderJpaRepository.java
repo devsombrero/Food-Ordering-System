@@ -1,6 +1,6 @@
-package com.devsombrero.food.order.service.dataaccess.order.repository;
+package com.devsombrero.food.ordering.system.service.dataaccess.order.repository;
 
-import com.devsombrero.food.order.service.dataaccess.order.entity.OrderEntity;
+import com.devsombrero.food.ordering.system.service.dataaccess.order.entity.OrderEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

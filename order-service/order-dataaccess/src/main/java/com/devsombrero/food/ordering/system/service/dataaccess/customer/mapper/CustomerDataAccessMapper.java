@@ -1,6 +1,6 @@
-package com.devsombrero.food.order.service.dataaccess.customer.mapper;
+package com.devsombrero.food.ordering.system.service.dataaccess.customer.mapper;
 
-import com.devsombrero.food.order.service.dataaccess.customer.entity.CustomerEntity;
+import com.devsombrero.food.ordering.system.service.dataaccess.customer.entity.CustomerEntity;
 import com.devsombrero.food.ordering.system.domain.valueobject.CustomerId;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Customer;
 import org.springframework.stereotype.Component;

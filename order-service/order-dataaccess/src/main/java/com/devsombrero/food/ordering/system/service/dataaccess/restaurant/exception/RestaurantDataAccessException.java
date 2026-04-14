@@ -1,4 +1,4 @@
-package com.devsombrero.food.order.service.dataaccess.restaurant.exception;
+package com.devsombrero.food.ordering.system.service.dataaccess.restaurant.exception;
 
 public class RestaurantDataAccessException extends RuntimeException {
     public RestaurantDataAccessException(String message) {

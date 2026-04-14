@@ -1,8 +1,8 @@
-package com.devsombrero.food.order.service.dataaccess.order.mapper;
+package com.devsombrero.food.ordering.system.service.dataaccess.order.mapper;
 
-import com.devsombrero.food.order.service.dataaccess.order.entity.OrderAddressEntity;
-import com.devsombrero.food.order.service.dataaccess.order.entity.OrderEntity;
-import com.devsombrero.food.order.service.dataaccess.order.entity.OrderItemEntity;
+import com.devsombrero.food.ordering.system.service.dataaccess.order.entity.OrderAddressEntity;
+import com.devsombrero.food.ordering.system.service.dataaccess.order.entity.OrderEntity;
+import com.devsombrero.food.ordering.system.service.dataaccess.order.entity.OrderItemEntity;
 import com.devsombrero.food.ordering.system.domain.valueobject.*;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.OrderItem;
