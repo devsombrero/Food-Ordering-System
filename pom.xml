@@ -16,13 +16,8 @@
   <packaging>pom</packaging>
   <modules>
     <module>order-service</module>
-    <module>order-service/order-domain</module>
-    <module>order-service/order-application</module>
-    <module>order-service/order-dataaccess</module>
-    <module>order-service/order-messaging</module>
     <module>common</module>
     <module>infrastructure</module>
-    <module>infrastructure/kafka</module>
   </modules>
 
   <properties>
