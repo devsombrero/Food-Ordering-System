@@ -1,9 +1,8 @@
 package com.devsombrero.food.ordering.system.service.messaging.mapper;
 
-import com.devsombrero.food.ordering.system.kafka.order.avro.model.PaymentOrderStatus;
-import com.devsombrero.food.ordering.system.kafka.order.avro.model.PaymentRequestAvroModel;
-import com.devsombrero.food.ordering.system.kafka.order.avro.model.RestaurantApprovalRequestAvroModel;
-import com.devsombrero.food.ordering.system.kafka.order.avro.model.RestaurantOrderStatus;
+import com.devsombrero.food.ordering.system.kafka.order.avro.model.*;
+import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.PaymentResponse;
+import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.RestaurantApprovalResponse;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCancelledEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
@@ -62,6 +61,40 @@ public class OrderMessagingDataMapper {
                 .setPrice(order.getPrice().getAmount())
                 .setCreatedAt(orderPaidEvent.getCreatedAt().toInstant())
                 .setRestaurantOrderStatus(RestaurantOrderStatus.PAID)
+                .build();
+    }
+
+    public PaymentResponse paymentResponseAvroModelToPaymentResponse(PaymentResponseAvroModel paymentResponseAvroModel) {
+        return PaymentResponse.builder()
+                .id(paymentResponseAvroModel.getId())
+                .sagaId(paymentResponseAvroModel.getSagaId())
+                .paymentId(paymentResponseAvroModel.getPaymentId())
+                .customerId(paymentResponseAvroModel.getCustomerId())
+                .orderId(paymentResponseAvroModel.getOrderId())
+                .price(paymentResponseAvroModel.getPrice())
+                .createdAt(paymentResponseAvroModel.getCreatedAt())
+                .paymentStatus(com.devsombrero.food.ordering.system.domain.valueobject.PaymentStatus.valueOf(
+                        paymentResponseAvroModel.getPaymentStatus().name())
+                )
+                .failureMessages(paymentResponseAvroModel.getFailureMessages())
+                .build();
+    }
+
+    public RestaurantApprovalResponse approvalResponseAvroModelToRestaurantApprovalResponse(
+            RestaurantApprovalResponseAvroModel restaurantApprovalResponseAvroModel
+    ) {
+        return RestaurantApprovalResponse.builder()
+                .id(restaurantApprovalResponseAvroModel.getId())
+                .sagaId(restaurantApprovalResponseAvroModel.getSagaId())
+                .restaurantId(restaurantApprovalResponseAvroModel.getRestaurantId())
+                .orderId(restaurantApprovalResponseAvroModel.getOrderId())
+                .createdAt(restaurantApprovalResponseAvroModel.getCreatedAt())
+                .orderApprovalStatus(
+                        com.devsombrero.food.ordering.system.domain.valueobject.OrderApprovalStatus.valueOf(
+                                restaurantApprovalResponseAvroModel.getOrderApprovalStatus().name()
+                        )
+                )
+                .failureMessages(restaurantApprovalResponseAvroModel.getFailureMessages())
                 .build();
     }
 }
