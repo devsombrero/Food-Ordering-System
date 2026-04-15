@@ -10,5 +10,6 @@
     <packaging>pom</packaging>
     <modules>
         <module>payment-domain-service</module>
+        <module>payment-domain-core</module>
     </modules>
 </project>
