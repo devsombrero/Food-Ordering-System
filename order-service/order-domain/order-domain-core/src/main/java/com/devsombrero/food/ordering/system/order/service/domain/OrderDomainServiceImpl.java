@@ -9,13 +9,13 @@ import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCrea
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderPaidEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.exception.OrderDomainException;
 
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 
+import static com.devsombrero.food.ordering.system.domain.constants.DomainConstants.UTC;
+
 public class OrderDomainServiceImpl implements OrderDomainService {
 
-    private static final ZoneId UTC = ZoneId.of("UTC");
     private final LoggerInterface log;
 
     public OrderDomainServiceImpl(LoggerInterface log) {
