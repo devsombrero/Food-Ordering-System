@@ -9,6 +9,9 @@ import com.devsombrero.food.ordering.system.payment.service.domain.entity.Paymen
 import com.devsombrero.food.ordering.system.payment.service.domain.event.PaymentEvent;
 import com.devsombrero.food.ordering.system.payment.service.domain.exception.PaymentApplicationServiceException;
 import com.devsombrero.food.ordering.system.payment.service.domain.mapper.PaymentDataMapper;
+import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.message.publisher.PaymentCancelledMessagePublisher;
+import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.message.publisher.PaymentCompletedMessagePublisher;
+import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.message.publisher.PaymentFailedMessagePublisher;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.CreditEntryRepository;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.CreditHistoryRepository;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.PaymentRepository;
@@ -32,6 +35,9 @@ public class PaymentRequestHelper {
     private final PaymentRepository paymentRepository;
     private final CreditEntryRepository creditEntryRepository;
     private final CreditHistoryRepository creditHistoryRepository;
+    private final PaymentCompletedMessagePublisher paymentCompletedEventDomainEventPublisher;
+    private final PaymentCancelledMessagePublisher paymentCancelledEventDomainEventPublisher;
+    private final PaymentFailedMessagePublisher paymentFailedEventDomainEventPublisher;
 
     @Transactional
     public PaymentEvent persistPayment(PaymentRequest paymentRequest) {
@@ -45,7 +51,9 @@ public class PaymentRequestHelper {
                         payment,
                         context.getCreditEntry(),
                         context.getCreditHistories(),
-                        context.getFailureMessages()
+                        context.getFailureMessages(),
+                        paymentCompletedEventDomainEventPublisher,
+                        paymentFailedEventDomainEventPublisher
                 );
 
         persistObjects(payment,
@@ -76,7 +84,9 @@ public class PaymentRequestHelper {
                         payment,
                         context.getCreditEntry(),
                         context.getCreditHistories(),
-                        context.getFailureMessages()
+                        context.getFailureMessages(),
+                        paymentCancelledEventDomainEventPublisher,
+                        paymentFailedEventDomainEventPublisher
                 );
 
         persistObjects(payment,

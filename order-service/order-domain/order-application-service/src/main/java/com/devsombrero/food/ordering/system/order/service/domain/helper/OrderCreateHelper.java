@@ -9,6 +9,7 @@ import com.devsombrero.food.ordering.system.order.service.domain.entity.Restaura
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.exception.OrderDomainException;
 import com.devsombrero.food.ordering.system.order.service.domain.mapper.OrderDataMapper;
+import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.payment.OrderCreatedPaymentRequestMessagePublisher;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.CustomerRepository;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.OrderRepository;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.RestaurantRepository;
@@ -30,13 +31,14 @@ public class OrderCreateHelper {
     private final CustomerRepository customerRepository;
     private final RestaurantRepository restaurantRepository;
     private final OrderDataMapper orderDataMapper;
+    private final OrderCreatedPaymentRequestMessagePublisher orderCreatedEventDomainEventPublisher;
 
     @Transactional
     public OrderCreatedEvent persistOrder(CreateOrderCommand createOrderCommand) {
         checkCustomer(createOrderCommand.getCustomerId());
         Restaurant restaurant = checkRestaurant(createOrderCommand);
         Order order = orderDataMapper.createOrderCommandToOrder(createOrderCommand);
-        OrderCreatedEvent orderCreatedEvent = orderDomainService.validateAndInitiate(order, restaurant);
+        OrderCreatedEvent orderCreatedEvent = orderDomainService.validateAndInitiate(order, restaurant, orderCreatedEventDomainEventPublisher);
         saveOrder(order);
         log.info("Order is created with id: {}", orderCreatedEvent.getOrder().getId().getValue());
         return orderCreatedEvent;
