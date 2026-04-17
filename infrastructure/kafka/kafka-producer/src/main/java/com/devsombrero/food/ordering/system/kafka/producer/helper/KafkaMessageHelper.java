@@ -1,12 +1,10 @@
-package com.devsombrero.food.ordering.system.service.messaging.helpers;
+package com.devsombrero.food.ordering.system.kafka.producer.helper;
 
-import com.devsombrero.food.ordering.system.kafka.order.avro.model.PaymentRequestAvroModel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.slf4j.Logger;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 import org.springframework.util.concurrent.ListenableFutureCallback;
@@ -16,7 +14,7 @@ import java.util.Objects;
 @Component
 @Slf4j
 @RequiredArgsConstructor
-public class OrderKafkaMessageHelper {
+public class KafkaMessageHelper {
 
     @NonNull
     public<T> ListenableFutureCallback<SendResult<String, T>> getKafkaCallback(String responseTopicName, T requestAvroModel, String orderId, String requestAvroModelName) {

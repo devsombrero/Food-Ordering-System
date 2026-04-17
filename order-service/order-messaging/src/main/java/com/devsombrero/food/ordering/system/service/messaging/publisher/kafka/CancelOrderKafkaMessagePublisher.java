@@ -1,17 +1,15 @@
 package com.devsombrero.food.ordering.system.service.messaging.publisher.kafka;
 
 import com.devsombrero.food.ordering.system.kafka.order.avro.model.PaymentRequestAvroModel;
+import com.devsombrero.food.ordering.system.kafka.producer.helper.KafkaMessageHelper;
 import com.devsombrero.food.ordering.system.kafka.producer.service.KafkaProducer;
 import com.devsombrero.food.ordering.system.order.service.domain.config.OrderServiceConfigData;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCancelledEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.payment.OrderCancelledPaymentRequestMessagePublisher;
-import com.devsombrero.food.ordering.system.service.messaging.helpers.OrderKafkaMessageHelper;
 import com.devsombrero.food.ordering.system.service.messaging.mapper.OrderMessagingDataMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
-import org.springframework.util.concurrent.ListenableFutureCallback;
 
 @Slf4j
 @Component
@@ -21,7 +19,7 @@ public class CancelOrderKafkaMessagePublisher implements OrderCancelledPaymentRe
     private final OrderMessagingDataMapper orderMessagingDataMapper;
     private final OrderServiceConfigData orderServiceConfigData;
     private final KafkaProducer<String, PaymentRequestAvroModel> kafkaProducer;
-    private final OrderKafkaMessageHelper messageHelper;
+    private final KafkaMessageHelper messageHelper;
 
     @Override
     public void publish(OrderCancelledEvent domainEvent) {

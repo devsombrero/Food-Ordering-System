@@ -1,11 +1,11 @@
 package com.devsombrero.food.ordering.system.service.messaging.publisher.kafka;
 
 import com.devsombrero.food.ordering.system.kafka.order.avro.model.PaymentRequestAvroModel;
+import com.devsombrero.food.ordering.system.kafka.producer.helper.KafkaMessageHelper;
 import com.devsombrero.food.ordering.system.kafka.producer.service.KafkaProducer;
 import com.devsombrero.food.ordering.system.order.service.domain.config.OrderServiceConfigData;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.payment.OrderCreatedPaymentRequestMessagePublisher;
-import com.devsombrero.food.ordering.system.service.messaging.helpers.OrderKafkaMessageHelper;
 import com.devsombrero.food.ordering.system.service.messaging.mapper.OrderMessagingDataMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,7 +19,7 @@ public class CreateOrderKafkaMessagePublisher implements OrderCreatedPaymentRequ
     private final OrderMessagingDataMapper orderMessagingDataMapper;
     private final OrderServiceConfigData orderServiceConfigData;
     private final KafkaProducer<String, PaymentRequestAvroModel> kafkaProducer;
-    private final OrderKafkaMessageHelper messageHelper;
+    private final KafkaMessageHelper messageHelper;
 
     @Override
     public void publish(OrderCreatedEvent domainEvent) {
