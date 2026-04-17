@@ -12,6 +12,6 @@ ENV JAR_FILE="order-container-1.0.jar"
 
 COPY target/${JAR_FILE} app.jar
 
-EXPOSE 8080
+EXPOSE 8181
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

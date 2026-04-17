@@ -7,4 +7,73 @@
         <version>1.0</version>
     </parent>
     <artifactId>payment-container</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>payment-dataaccess</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>payment-application-service</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>payment-domain-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>payment-messaging</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+    </dependencies>
+
+
+    <!-- Comment this build, if don't want to use this flow -->
+    <build>
+        <plugins>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven.version}</version>
+
+                <executions>
+                    <execution>
+                        <id>docker-build</id>
+
+                        <phase>package</phase>
+
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+
+                        <configuration>
+                            <executable>docker</executable>
+
+                            <arguments>
+                                <argument>build</argument>
+                                <argument>-t</argument>
+                                <argument>payment-service:1.0</argument>
+                                <argument>.</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+        </plugins>
+    </build>
 </project>
