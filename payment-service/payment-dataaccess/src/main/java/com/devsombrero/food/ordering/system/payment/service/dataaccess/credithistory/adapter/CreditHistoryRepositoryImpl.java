@@ -1,0 +1,38 @@
+package com.devsombrero.food.ordering.system.payment.service.dataaccess.credithistory.adapter;
+
+import com.devsombrero.food.ordering.system.domain.valueobject.CustomerId;
+import com.devsombrero.food.ordering.system.payment.service.dataaccess.credithistory.entity.CreditHistoryEntity;
+import com.devsombrero.food.ordering.system.payment.service.dataaccess.credithistory.mapper.CreditHistoryDataAccessMapper;
+import com.devsombrero.food.ordering.system.payment.service.dataaccess.credithistory.repository.CreditHistoryJpaRepository;
+import com.devsombrero.food.ordering.system.payment.service.domain.entity.CreditHistory;
+import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.CreditHistoryRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+public class CreditHistoryRepositoryImpl implements CreditHistoryRepository {
+
+    private final CreditHistoryJpaRepository creditHistoryJpaRepository;
+    private final CreditHistoryDataAccessMapper creditHistoryDataAccessMapper;
+
+    @Override
+    public CreditHistory save(CreditHistory creditHistory) {
+        return creditHistoryDataAccessMapper.creditHistoryEntityToCreditHistory(
+                creditHistoryJpaRepository.save(creditHistoryDataAccessMapper.creditHistoryToCreditHistoryEntity(creditHistory))
+        );
+    }
+
+    @Override
+    public Optional<List<CreditHistory>> findByCustomerId(CustomerId customerId) {
+        Optional<List<CreditHistoryEntity>> creditHistory =
+                creditHistoryJpaRepository.findByCustomerId(customerId.getValue());
+        return creditHistory
+                .map(creditHistoryList -> creditHistoryList.stream()
+                        .map(creditHistoryDataAccessMapper::creditHistoryEntityToCreditHistory)
+                        .toList());
+    }
+}
