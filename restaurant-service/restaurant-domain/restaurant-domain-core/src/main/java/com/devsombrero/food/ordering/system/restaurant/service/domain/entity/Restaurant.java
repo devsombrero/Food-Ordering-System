@@ -43,6 +43,10 @@ public class Restaurant extends AggregateRoot<RestaurantId> {
                 .build();
     }
 
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     private Restaurant(Builder builder) {
         setId(builder.restaurantId);
         orderApproval = builder.orderApproval;
