@@ -3,5 +3,5 @@ package com.devsombrero.food.ordering.system.restaurant.service.domain.ports.inp
 import com.devsombrero.food.ordering.system.restaurant.service.domain.dto.RestaurantApprovalRequest;
 
 public interface RestaurantApprovalRequestMessageListener {
-    void approvedOrder(RestaurantApprovalRequest restaurantApprovalRequest);
+    void approveOrder(RestaurantApprovalRequest restaurantApprovalRequest);
 }

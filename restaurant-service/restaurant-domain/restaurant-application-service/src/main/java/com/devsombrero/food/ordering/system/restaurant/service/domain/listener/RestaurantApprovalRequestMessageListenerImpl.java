@@ -16,7 +16,7 @@ public class RestaurantApprovalRequestMessageListenerImpl implements RestaurantA
     private final RestaurantApprovalRequestHelper restaurantApprovalRequestHelper;
 
     @Override
-    public void approvedOrder(RestaurantApprovalRequest restaurantApprovalRequest) {
+    public void approveOrder(RestaurantApprovalRequest restaurantApprovalRequest) {
         OrderApprovalEvent orderApprovalEvent =
                 restaurantApprovalRequestHelper.persistOrderApproval(restaurantApprovalRequest);
         orderApprovalEvent.fire();
