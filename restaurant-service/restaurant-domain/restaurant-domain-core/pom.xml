@@ -7,4 +7,11 @@
         <version>1.0</version>
     </parent>
     <artifactId>restaurant-domain-core</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>common-domain</artifactId>
+        </dependency>
+    </dependencies>
 </project>
