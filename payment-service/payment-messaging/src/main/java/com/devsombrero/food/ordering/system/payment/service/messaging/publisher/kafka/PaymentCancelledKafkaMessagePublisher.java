@@ -26,14 +26,14 @@ public class PaymentCancelledKafkaMessagePublisher implements PaymentCancelledMe
     @Override
     public void publish(PaymentCancelledEvent domainEvent) {
         String orderId = domainEvent.getPayment().getOrderId().getValue().toString();
-        log.info("Received PaymentFailedEvent for order id: {}", orderId);
+        log.info("Received PaymentCancelledEvent for order id: {}", orderId);
 
         try {
             PaymentResponseAvroModel paymentResponseAvroModel = paymentMessagingDataMapper
                     .paymentCancelledEventToPaymentResponseAvroModel(domainEvent);
 
             kafkaProducer.send(
-                    paymentServiceConfigData.getPaymentRequestTopicName(),
+                    paymentServiceConfigData.getPaymentResponseTopicName(),
                     orderId,
                     paymentResponseAvroModel,
                     messageHelper.getKafkaCallback(

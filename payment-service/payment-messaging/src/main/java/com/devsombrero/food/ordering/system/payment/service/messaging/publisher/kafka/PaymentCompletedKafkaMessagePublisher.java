@@ -31,7 +31,7 @@ public class PaymentCompletedKafkaMessagePublisher implements PaymentCompletedMe
                     .paymentCompletedEventToPaymentResponseAvroModel(domainEvent);
 
             kafkaProducer.send(
-                    paymentServiceConfigData.getPaymentRequestTopicName(),
+                    paymentServiceConfigData.getPaymentResponseTopicName(),
                     orderId,
                     paymentResponseAvroModel,
                     messageHelper.getKafkaCallback(

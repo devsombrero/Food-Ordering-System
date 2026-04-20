@@ -68,7 +68,7 @@ public class OrderDataMapper {
                         .quantity(orderItem.getQuantity())
                         .subTotal(new Money(orderItem.getSubTotal()))
                         .build())
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private StreetAddress orderAddressToStreetAddress(@NotNull OrderAddressRequest address) {

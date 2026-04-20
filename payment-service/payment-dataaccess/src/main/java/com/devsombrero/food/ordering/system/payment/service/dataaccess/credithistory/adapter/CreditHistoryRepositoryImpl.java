@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -33,6 +34,6 @@ public class CreditHistoryRepositoryImpl implements CreditHistoryRepository {
         return creditHistory
                 .map(creditHistoryList -> creditHistoryList.stream()
                         .map(creditHistoryDataAccessMapper::creditHistoryEntityToCreditHistory)
-                        .toList());
+                        .collect(Collectors.toList()));
     }
 }

@@ -39,9 +39,11 @@ public class Money {
 
     @Override
     public boolean equals(Object o) {
+        if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Money money = (Money) o;
-        return Objects.equals(getAmount(), money.getAmount());
+        return amount != null && money.amount != null &&
+                amount.compareTo(money.amount) == 0;
     }
 
     @Override

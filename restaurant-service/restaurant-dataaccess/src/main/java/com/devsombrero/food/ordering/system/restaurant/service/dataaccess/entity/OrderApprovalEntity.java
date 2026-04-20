@@ -20,5 +20,6 @@ public class OrderApprovalEntity {
     private UUID restaurantId;
     private UUID orderId;
     @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private OrderApprovalStatus orderApprovalStatus;
 }

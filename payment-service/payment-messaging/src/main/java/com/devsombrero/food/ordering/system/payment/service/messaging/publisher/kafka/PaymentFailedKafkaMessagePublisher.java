@@ -31,7 +31,7 @@ public class PaymentFailedKafkaMessagePublisher implements PaymentFailedMessageP
                     .paymentFailedEventToPaymentResponseAvroModel(domainEvent);
 
             kafkaProducer.send(
-                    paymentServiceConfigData.getPaymentRequestTopicName(),
+                    paymentServiceConfigData.getPaymentResponseTopicName(),
                     orderId,
                     paymentResponseAvroModel,
                     messageHelper.getKafkaCallback(
