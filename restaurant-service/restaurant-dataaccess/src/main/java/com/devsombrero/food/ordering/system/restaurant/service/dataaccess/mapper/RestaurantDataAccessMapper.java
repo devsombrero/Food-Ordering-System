@@ -1,6 +1,6 @@
-package com.devsombrero.food.ordering.system.dataaccess.restaurant.mapper;
+package com.devsombrero.food.ordering.system.restaurant.service.dataaccess.mapper;
 
-import com.devsombrero.food.ordering.system.dataaccess.restaurant.entity.OrderApprovalEntity;
+import com.devsombrero.food.ordering.system.restaurant.service.dataaccess.entity.OrderApprovalEntity;
 import com.devsombrero.food.ordering.system.dataaccess.restaurant.entity.RestaurantEntity;
 import com.devsombrero.food.ordering.system.dataaccess.restaurant.exception.RestaurantDataAccessException;
 import com.devsombrero.food.ordering.system.domain.valueobject.Money;

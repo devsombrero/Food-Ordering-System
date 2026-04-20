@@ -1,7 +1,7 @@
-package com.devsombrero.food.ordering.system.dataaccess.restaurant.adapter;
+package com.devsombrero.food.ordering.system.restaurant.service.dataaccess.adapter;
 
-import com.devsombrero.food.ordering.system.dataaccess.restaurant.mapper.RestaurantDataAccessMapper;
-import com.devsombrero.food.ordering.system.dataaccess.restaurant.repository.OrderApprovalJpaRepository;
+import com.devsombrero.food.ordering.system.restaurant.service.dataaccess.mapper.RestaurantDataAccessMapper;
+import com.devsombrero.food.ordering.system.restaurant.service.dataaccess.repository.OrderApprovalJpaRepository;
 import com.devsombrero.food.ordering.system.restaurant.service.domain.entity.OrderApproval;
 import com.devsombrero.food.ordering.system.restaurant.service.domain.ports.output.repository.OrderApprovalRepository;
 import lombok.RequiredArgsConstructor;

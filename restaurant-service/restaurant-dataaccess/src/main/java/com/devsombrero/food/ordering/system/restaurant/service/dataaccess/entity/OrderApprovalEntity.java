@@ -1,4 +1,4 @@
-package com.devsombrero.food.ordering.system.dataaccess.restaurant.entity;
+package com.devsombrero.food.ordering.system.restaurant.service.dataaccess.entity;
 
 import com.devsombrero.food.ordering.system.domain.valueobject.OrderApprovalStatus;
 import lombok.*;
