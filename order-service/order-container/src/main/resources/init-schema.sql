@@ -16,7 +16,7 @@ CREATE TABLE "order".orders
     restaurant_id uuid NOT NULL,
     tracking_id uuid NOT NULL,
     price numeric(10,2) NOT NULL,
-    order_status character varying(20) NOT NULL,
+    order_status character varying(50) NOT NULL,
     failure_messages character varying,
     CONSTRAINT orders_pkey PRIMARY KEY (id)
 );
@@ -67,3 +67,59 @@ ALTER TABLE "order".order_address
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     NOT VALID;
+^^^
+-- =========================
+-- PAYMENT OUTBOX
+-- =========================
+DROP TABLE IF EXISTS "order".payment_outbox CASCADE;
+^^^
+CREATE TABLE "order".payment_outbox
+(
+    id uuid NOT NULL,
+    saga_id uuid NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    processed_at TIMESTAMP WITH TIME ZONE,
+    type character varying COLLATE pg_catalog."default" NOT NULL,
+    payload jsonb NOT NULL,
+    outbox_status character varying(50) NOT NULL,
+    saga_status character varying(50) NOT NULL,
+    order_status character varying(50) NOT NULL,
+    version integer NOT NULL,
+    CONSTRAINT payment_outbox_pkey PRIMARY KEY (id)
+);
+^^^
+CREATE INDEX "payment_outbox_saga_status"
+    ON "order".payment_outbox
+        (type, outbox_status, saga_status);
+^^^
+CREATE UNIQUE INDEX "payment_outbox_saga_id"
+    ON "order".payment_outbox
+        (type, saga_id, saga_status);
+^^^
+-- =========================
+-- RESTAURANT APPROVAL OUTBOX
+-- =========================
+DROP TABLE IF EXISTS "order".restaurant_approval_outbox CASCADE;
+^^^
+CREATE TABLE "order".restaurant_approval_outbox
+(
+    id uuid NOT NULL,
+    saga_id uuid NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    processed_at TIMESTAMP WITH TIME ZONE,
+    type character varying COLLATE pg_catalog."default" NOT NULL,
+    payload jsonb NOT NULL,
+    outbox_status character varying(50) NOT NULL,
+    saga_status character varying(50) NOT NULL,
+    order_status character varying(50) NOT NULL,
+    version integer NOT NULL,
+    CONSTRAINT restaurant_approval_outbox_pkey PRIMARY KEY (id)
+);
+^^^
+CREATE INDEX "restaurant_approval_outbox_saga_status"
+    ON "order".restaurant_approval_outbox
+        (type, outbox_status, saga_status);
+^^^
+CREATE UNIQUE INDEX "restaurant_approval_outbox_saga_id"
+    ON "order".restaurant_approval_outbox
+        (type, saga_id, saga_status);
