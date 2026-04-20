@@ -5,8 +5,7 @@ import com.devsombrero.food.ordering.system.order.service.domain.OrderDomainServ
 import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.PaymentResponse;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderPaidEvent;
-import com.devsombrero.food.ordering.system.order.service.domain.helper.OrderSagaHelper;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.restaurantapproval.OrderPaidRestaurantRequestMessagePublisher;
+import com.devsombrero.food.ordering.system.order.service.domain.helper.saga.OrderSagaHelper;
 import com.devsombrero.food.ordering.system.saga.SagaStep;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

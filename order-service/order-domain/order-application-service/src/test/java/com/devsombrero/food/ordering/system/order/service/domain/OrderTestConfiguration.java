@@ -1,9 +1,6 @@
 package com.devsombrero.food.ordering.system.order.service.domain;
 
 import com.devsombrero.food.ordering.system.domain.logging.LoggerInterface;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.payment.OrderCancelledPaymentRequestMessagePublisher;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.payment.OrderCreatedPaymentRequestMessagePublisher;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.restaurantapproval.OrderPaidRestaurantRequestMessagePublisher;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.CustomerRepository;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.OrderRepository;
 import com.devsombrero.food.ordering.system.order.service.domain.ports.output.repository.RestaurantRepository;

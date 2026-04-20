@@ -1,11 +1,11 @@
 package com.devsombrero.food.ordering.system.service.messaging.publisher.kafka;
 
+import com.devsombrero.food.ordering.system.domain.event.publisher.DomainEventPublisher;
 import com.devsombrero.food.ordering.system.kafka.order.avro.model.PaymentRequestAvroModel;
 import com.devsombrero.food.ordering.system.kafka.producer.helper.KafkaMessageHelper;
 import com.devsombrero.food.ordering.system.kafka.producer.service.KafkaProducer;
 import com.devsombrero.food.ordering.system.order.service.domain.config.OrderServiceConfigData;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.output.message.publisher.payment.OrderCreatedPaymentRequestMessagePublisher;
 import com.devsombrero.food.ordering.system.service.messaging.mapper.OrderMessagingDataMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class CreateOrderKafkaMessagePublisher implements OrderCreatedPaymentRequestMessagePublisher {
+public class CreateOrderKafkaMessagePublisher implements DomainEventPublisher<OrderCreatedEvent> {
 
     private final OrderMessagingDataMapper orderMessagingDataMapper;
     private final OrderServiceConfigData orderServiceConfigData;
