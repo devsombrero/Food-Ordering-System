@@ -24,21 +24,20 @@ public class OrderDomainServiceImpl implements OrderDomainService {
     }
 
     @Override
-    public OrderCreatedEvent validateAndInitiate(Order order, Restaurant restaurant, DomainEventPublisher<OrderCreatedEvent>
-            orderCreatedEventDomainEventPublisher) {
+    public OrderCreatedEvent validateAndInitiate(Order order, Restaurant restaurant) {
         validateRestaurant(restaurant);
         setOrderProductInformation(order, restaurant);
         order.validateOrder();
         order.initializeOrder();
         log.info("Order with id: {} is initiated", order.getId().getValue());
-        return new OrderCreatedEvent(order, ZonedDateTime.now(UTC), orderCreatedEventDomainEventPublisher);
+        return new OrderCreatedEvent(order, ZonedDateTime.now(UTC));
     }
 
     @Override
-    public OrderPaidEvent payOrder(Order order, DomainEventPublisher<OrderPaidEvent> orderPaidEventPublisher) {
+    public OrderPaidEvent payOrder(Order order) {
         order.pay();
         log.info("Order with id: {} has been paid", order.getId().getValue());
-        return new OrderPaidEvent(order, ZonedDateTime.now(UTC), orderPaidEventPublisher);
+        return new OrderPaidEvent(order, ZonedDateTime.now(UTC));
     }
 
     @Override
@@ -48,10 +47,10 @@ public class OrderDomainServiceImpl implements OrderDomainService {
     }
 
     @Override
-    public OrderCancelledEvent cancelOrderPayment(Order order, List<String> failuredMessages, DomainEventPublisher<OrderCancelledEvent> orderCancelledEventPublisher) {
+    public OrderCancelledEvent cancelOrderPayment(Order order, List<String> failuredMessages) {
         order.initCancel(failuredMessages);
         log.info("Order payment is cancelling for order id: {}", order.getId().getValue());
-        return new OrderCancelledEvent(order, ZonedDateTime.now(UTC), orderCancelledEventPublisher);
+        return new OrderCancelledEvent(order, ZonedDateTime.now(UTC));
     }
 
     @Override

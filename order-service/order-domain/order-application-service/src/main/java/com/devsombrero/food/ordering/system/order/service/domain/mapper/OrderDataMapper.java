@@ -1,9 +1,6 @@
 package com.devsombrero.food.ordering.system.order.service.domain.mapper;
 
-import com.devsombrero.food.ordering.system.domain.valueobject.CustomerId;
-import com.devsombrero.food.ordering.system.domain.valueobject.Money;
-import com.devsombrero.food.ordering.system.domain.valueobject.ProductId;
-import com.devsombrero.food.ordering.system.domain.valueobject.RestaurantId;
+import com.devsombrero.food.ordering.system.domain.valueobject.*;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.CreateOrderCommand;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.request.OrderAddressRequest;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.request.OrderItemRequest;
@@ -13,6 +10,11 @@ import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.OrderItem;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Product;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Restaurant;
+import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
+import com.devsombrero.food.ordering.system.order.service.domain.event.OrderPaidEvent;
+import com.devsombrero.food.ordering.system.order.service.domain.outbox.model.approval.OrderApprovalEventPayload;
+import com.devsombrero.food.ordering.system.order.service.domain.outbox.model.approval.OrderApprovalEventProduct;
+import com.devsombrero.food.ordering.system.order.service.domain.outbox.model.payment.OrderPaymentEventPayload;
 import com.devsombrero.food.ordering.system.order.service.domain.valueobject.StreetAddress;
 import org.springframework.stereotype.Component;
 
@@ -60,6 +62,32 @@ public class OrderDataMapper {
                 .build();
     }
 
+    public OrderPaymentEventPayload orderCreatedEventToOrderPaymentEventPayload(OrderCreatedEvent orderCreatedEvent) {
+        return OrderPaymentEventPayload.builder()
+                .customerId(orderCreatedEvent.getOrder().getCustomerId().getValue().toString())
+                .orderId(orderCreatedEvent.getOrder().getId().getValue().toString())
+                .price(orderCreatedEvent.getOrder().getPrice().getAmount())
+                .createdAt(orderCreatedEvent.getCreatedAt())
+                .paymentOrderStatus(PaymentOrderStatus.PENDING.name())
+                .build();
+    }
+
+    public OrderApprovalEventPayload orderPaidEventToOrderApprovalEventPayload(OrderPaidEvent orderPaidEvent) {
+        return OrderApprovalEventPayload.builder()
+                .orderId(orderPaidEvent.getOrder().getId().getValue().toString())
+                .restaurantId(orderPaidEvent.getOrder().getRestaurantId().getValue().toString())
+                .restaurantOrderStatus(RestaurantOrderStatus.PAID.name())
+                .products(orderPaidEvent.getOrder().getItems().stream().map(orderItem ->
+                                OrderApprovalEventProduct.builder()
+                                        .id(orderItem.getProduct().getId().toString())
+                                        .quantity(orderItem.getQuantity())
+                                        .build()
+                        ).collect(Collectors.toList())
+                )
+                .price(orderPaidEvent.getOrder().getPrice().getAmount())
+                .createdAt(orderPaidEvent.getCreatedAt())
+                .build();
+    }
     private List<OrderItem> orderItemsToOrderItemsEntities(@NotNull List<OrderItemRequest> items) {
         return items.stream()
                 .map(orderItem -> OrderItem.Builder.builder()

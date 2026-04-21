@@ -1,6 +1,5 @@
 package com.devsombrero.food.ordering.system.order.service.domain;
 
-import com.devsombrero.food.ordering.system.domain.event.publisher.DomainEventPublisher;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Restaurant;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCancelledEvent;
@@ -10,9 +9,9 @@ import com.devsombrero.food.ordering.system.order.service.domain.event.OrderPaid
 import java.util.List;
 
 public interface OrderDomainService {
-    OrderCreatedEvent validateAndInitiate(Order order, Restaurant restaurant, DomainEventPublisher<OrderCreatedEvent> orderCreatedEventDomainEventPublisher);
-    OrderPaidEvent payOrder(Order order, DomainEventPublisher<OrderPaidEvent> orderPaidEventDomainEventPublisher);
+    OrderCreatedEvent validateAndInitiate(Order order, Restaurant restaurant);
+    OrderPaidEvent payOrder(Order order);
     void approveOrder(Order order);
-    OrderCancelledEvent cancelOrderPayment(Order order, List<String> failureMessages, DomainEventPublisher<OrderCancelledEvent> orderCancelledEventDomainEventPublisher);
+    OrderCancelledEvent cancelOrderPayment(Order order, List<String> failureMessages);
     void cancelOrder(Order order, List<String> failureMessages);
 }
