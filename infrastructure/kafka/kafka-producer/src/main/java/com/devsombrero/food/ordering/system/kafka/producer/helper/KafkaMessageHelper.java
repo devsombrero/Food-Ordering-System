@@ -1,5 +1,9 @@
 package com.devsombrero.food.ordering.system.kafka.producer.helper;
 
+import com.devsombrero.food.ordering.system.order.service.domain.exception.OrderDomainException;
+import com.devsombrero.food.ordering.system.outbox.OutboxStatus;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.RecordMetadata;
@@ -10,20 +14,40 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.concurrent.ListenableFutureCallback;
 
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 @Component
 @Slf4j
 @RequiredArgsConstructor
 public class KafkaMessageHelper {
 
+    private final ObjectMapper objectMapper;
+
+    public <T> T getOrderPaymentEventPayload(String payload, Class<T> outputType) {
+        try {
+            return objectMapper.readValue(payload, outputType);
+        } catch (JsonProcessingException e) {
+            log.error("Could not read {} object!", outputType.getName(), e);
+            throw new OrderDomainException("Could not read " + outputType.getName() + " object!", e);
+        }
+    }
+
     @NonNull
-    public<T> ListenableFutureCallback<SendResult<String, T>> getKafkaCallback(String responseTopicName, T requestAvroModel, String orderId, String requestAvroModelName) {
+    public<T, U> ListenableFutureCallback<SendResult<String, T>> getKafkaCallback(
+            String responseTopicName,
+            T requestAvroModel,
+            U outboxMessage,
+            BiConsumer<U, OutboxStatus> outboxCallback,
+            String orderId,
+            String requestAvroModelName
+    ) {
         return new ListenableFutureCallback<>() {
             @Override
             public void onFailure(@NonNull Throwable ex) {
-                log.error("Error while sending {} message {} to topic {}",
-                        requestAvroModelName, requestAvroModel.toString(), responseTopicName, ex
+                log.error("Error while sending {} with message {} and outbox type {}  to topic {}",
+                        requestAvroModelName, requestAvroModel.toString(), outboxMessage.getClass().getName(), responseTopicName, ex
                 );
+                outboxCallback.accept(outboxMessage, OutboxStatus.FAILED);
             }
 
             @Override
@@ -36,6 +60,7 @@ public class KafkaMessageHelper {
                         metadata.offset(),
                         metadata.timestamp()
                 );
+                outboxCallback.accept(outboxMessage, OutboxStatus.COMPLETED);
             }
         };
     }
