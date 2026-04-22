@@ -9,9 +9,6 @@ import com.devsombrero.food.ordering.system.payment.service.domain.entity.Paymen
 import com.devsombrero.food.ordering.system.payment.service.domain.event.PaymentEvent;
 import com.devsombrero.food.ordering.system.payment.service.domain.exception.PaymentApplicationServiceException;
 import com.devsombrero.food.ordering.system.payment.service.domain.mapper.PaymentDataMapper;
-import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.message.publisher.PaymentCancelledMessagePublisher;
-import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.message.publisher.PaymentCompletedMessagePublisher;
-import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.message.publisher.PaymentFailedMessagePublisher;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.CreditEntryRepository;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.CreditHistoryRepository;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.PaymentRepository;
@@ -35,12 +32,9 @@ public class PaymentRequestHelper {
     private final PaymentRepository paymentRepository;
     private final CreditEntryRepository creditEntryRepository;
     private final CreditHistoryRepository creditHistoryRepository;
-    private final PaymentCompletedMessagePublisher paymentCompletedEventDomainEventPublisher;
-    private final PaymentCancelledMessagePublisher paymentCancelledEventDomainEventPublisher;
-    private final PaymentFailedMessagePublisher paymentFailedEventDomainEventPublisher;
 
     @Transactional
-    public PaymentEvent persistPayment(PaymentRequest paymentRequest) {
+    public void persistPayment(PaymentRequest paymentRequest) {
         log.info("Received payment complete event for order id: {}", paymentRequest.getOrderId());
 
         Payment payment = paymentDataMapper.paymentRequestModelToPayment(paymentRequest);
@@ -51,21 +45,17 @@ public class PaymentRequestHelper {
                         payment,
                         context.getCreditEntry(),
                         context.getCreditHistories(),
-                        context.getFailureMessages(),
-                        paymentCompletedEventDomainEventPublisher,
-                        paymentFailedEventDomainEventPublisher
+                        context.getFailureMessages()
                 );
 
         persistObjects(payment,
                 context.getFailureMessages(),
                 context.getCreditEntry(),
                 context.getCreditHistories());
-
-        return paymentEvent;
     }
 
     @Transactional
-    public PaymentEvent persistCancelPayment(PaymentRequest paymentRequest) {
+    public void persistCancelPayment(PaymentRequest paymentRequest) {
         log.info("Received payment rollback event for order id: {}", paymentRequest.getOrderId());
 
         Payment payment = paymentRepository
@@ -84,17 +74,13 @@ public class PaymentRequestHelper {
                         payment,
                         context.getCreditEntry(),
                         context.getCreditHistories(),
-                        context.getFailureMessages(),
-                        paymentCancelledEventDomainEventPublisher,
-                        paymentFailedEventDomainEventPublisher
+                        context.getFailureMessages()
                 );
 
         persistObjects(payment,
                 context.getFailureMessages(),
                 context.getCreditEntry(),
                 context.getCreditHistories());
-
-        return paymentEvent;
     }
 
     private void persistObjects(Payment payment, List<String> failureMessages, CreditEntry creditEntry, List<CreditHistory> creditHistories) {

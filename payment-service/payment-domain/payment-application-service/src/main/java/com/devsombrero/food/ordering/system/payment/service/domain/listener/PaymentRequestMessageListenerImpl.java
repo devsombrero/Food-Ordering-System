@@ -1,7 +1,6 @@
 package com.devsombrero.food.ordering.system.payment.service.domain.listener;
 
 import com.devsombrero.food.ordering.system.payment.service.domain.dto.PaymentRequest;
-import com.devsombrero.food.ordering.system.payment.service.domain.event.PaymentEvent;
 import com.devsombrero.food.ordering.system.payment.service.domain.helpers.PaymentRequestHelper;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.input.message.listener.PaymentRequestMessageListener;
 import lombok.RequiredArgsConstructor;
@@ -18,29 +17,12 @@ public class PaymentRequestMessageListenerImpl implements PaymentRequestMessageL
     @Override
     public void completePayment(PaymentRequest paymentRequest) {
         log.info("Received complete payment request for order id: {}", paymentRequest.getOrderId());
-
-        PaymentEvent paymentEvent =
-                paymentRequestHelper.persistPayment(paymentRequest);
-
-        fireEvent(paymentEvent);
+        paymentRequestHelper.persistPayment(paymentRequest);
     }
 
     @Override
     public void cancelPayment(PaymentRequest paymentRequest) {
         log.info("Received cancel payment request for order id: {}", paymentRequest.getOrderId());
-
-        PaymentEvent paymentEvent =
-                paymentRequestHelper.persistCancelPayment(paymentRequest);
-
-        fireEvent(paymentEvent);
-    }
-
-    private void fireEvent(PaymentEvent paymentEvent) {
-        log.info("Firing payment event for payment id: {} and order id: {}",
-                paymentEvent.getPayment().getId().getValue(),
-                paymentEvent.getPayment().getOrderId().getValue()
-        );
-
-        paymentEvent.fire();
+        paymentRequestHelper.persistCancelPayment(paymentRequest);
     }
 }

@@ -1,0 +1,35 @@
+package com.devsombrero.food.ordering.system.payment.service.domain.outbox.scheduler;
+
+import com.devsombrero.food.ordering.system.outbox.OutboxScheduler;
+import com.devsombrero.food.ordering.system.outbox.OutboxStatus;
+import com.devsombrero.food.ordering.system.payment.service.domain.helpers.OrderOutboxHelper;
+import com.devsombrero.food.ordering.system.payment.service.domain.outbox.model.OrderOutboxMessage;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class OrderOutboxCleanerScheduler implements OutboxScheduler {
+
+    private final OrderOutboxHelper orderOutboxHelper;
+
+    @Override
+    @Scheduled(cron = "@midnight")
+    public void processOutboxMessage() {
+        Optional<List<OrderOutboxMessage>> outboxMessageResponse =
+                orderOutboxHelper.getOrderOutboxMessageByOutboxStatus(OutboxStatus.COMPLETED);
+        if (outboxMessageResponse.isPresent() && !outboxMessageResponse.get().isEmpty()) {
+            List<OrderOutboxMessage> orderOutboxMessages = outboxMessageResponse.get();
+            log.info("Received {} OrderOutboxMessage for clean-up", orderOutboxMessages.size());
+            orderOutboxHelper.deleteOrderOutboxMessageByOutboxStatus(OutboxStatus.COMPLETED);
+            log.info("Deleted {} OrderOutboxMessage for clean-up", orderOutboxMessages.size());
+        }
+
+    }
+}
