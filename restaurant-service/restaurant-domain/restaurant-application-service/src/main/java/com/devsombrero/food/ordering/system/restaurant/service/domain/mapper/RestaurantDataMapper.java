@@ -8,6 +8,8 @@ import com.devsombrero.food.ordering.system.restaurant.service.domain.dto.Restau
 import com.devsombrero.food.ordering.system.restaurant.service.domain.entity.OrderDetail;
 import com.devsombrero.food.ordering.system.restaurant.service.domain.entity.Product;
 import com.devsombrero.food.ordering.system.restaurant.service.domain.entity.Restaurant;
+import com.devsombrero.food.ordering.system.restaurant.service.domain.event.OrderApprovalEvent;
+import com.devsombrero.food.ordering.system.restaurant.service.domain.outbox.model.OrderEventPayload;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -35,6 +37,16 @@ public class RestaurantDataMapper {
                                 )
                                 .build()
                 )
+                .build();
+    }
+
+    public OrderEventPayload orderApprovalEventToOrderEventPayload(OrderApprovalEvent orderApprovalEvent) {
+        return OrderEventPayload.builder()
+                .orderId(orderApprovalEvent.getOrderApproval().getOrderId().getValue().toString())
+                .restaurantId(orderApprovalEvent.getRestaurantId().getValue().toString())
+                .orderApprovalStatus(orderApprovalEvent.getOrderApproval().getOrderApprovalStatus().name())
+                .createdAt(orderApprovalEvent.getCreatedAt())
+                .failureMessages(orderApprovalEvent.getFailureMessages())
                 .build();
     }
 }

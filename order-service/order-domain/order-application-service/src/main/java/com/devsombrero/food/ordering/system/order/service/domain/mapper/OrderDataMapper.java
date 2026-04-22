@@ -91,7 +91,7 @@ public class OrderDataMapper {
                 .restaurantOrderStatus(RestaurantOrderStatus.PAID.name())
                 .products(orderPaidEvent.getOrder().getItems().stream().map(orderItem ->
                                 OrderApprovalEventProduct.builder()
-                                        .id(orderItem.getProduct().getId().toString())
+                                        .id(orderItem.getProduct().getId().getValue().toString())
                                         .quantity(orderItem.getQuantity())
                                         .build()
                         ).collect(Collectors.toList())

@@ -9,6 +9,12 @@
     <artifactId>restaurant-dataaccess</artifactId>
 
     <dependencies>
+
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>outbox</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>com.devsombrero.food.ordering.system</groupId>
             <artifactId>restaurant-application-service</artifactId>

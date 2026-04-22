@@ -14,14 +14,10 @@ import java.util.List;
 import static com.devsombrero.food.ordering.system.domain.constants.DomainConstants.UTC;
 
 @Slf4j
-public class RestaurantDomainServiceImpl implements RestaurantDomainService{
+public class RestaurantDomainServiceImpl implements RestaurantDomainService {
+
     @Override
-    public OrderApprovalEvent validateOrder(Restaurant restaurant,
-                                            List<String> failureMessages,
-                                            DomainEventPublisher<OrderApprovedEvent>
-                                                    orderApprovedEventDomainEventPublisher,
-                                            DomainEventPublisher<OrderRejectedEvent>
-                                                    orderRejectedEventDomainEventPublisher) {
+    public OrderApprovalEvent validateOrder(Restaurant restaurant, List<String> failureMessages) {
         restaurant.validateOrder(failureMessages);
         log.info("Validating order with id: {}", restaurant.getOrderDetail().getId().getValue());
 
@@ -31,16 +27,14 @@ public class RestaurantDomainServiceImpl implements RestaurantDomainService{
             return new OrderApprovedEvent(restaurant.getOrderApproval(),
                     restaurant.getId(),
                     failureMessages,
-                    ZonedDateTime.now(UTC),
-                    orderApprovedEventDomainEventPublisher);
+                    ZonedDateTime.now(UTC));
         } else {
             log.info("Order is rejected for order id: {}", restaurant.getOrderDetail().getId().getValue());
             restaurant.constructOrderApproval(OrderApprovalStatus.REJECTED);
             return new OrderRejectedEvent(restaurant.getOrderApproval(),
                     restaurant.getId(),
                     failureMessages,
-                    ZonedDateTime.now(UTC),
-                    orderRejectedEventDomainEventPublisher);
+                    ZonedDateTime.now(UTC));
         }
     }
 }
