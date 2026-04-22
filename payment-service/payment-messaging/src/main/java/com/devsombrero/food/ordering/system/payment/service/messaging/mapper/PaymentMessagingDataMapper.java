@@ -9,6 +9,7 @@ import com.devsombrero.food.ordering.system.payment.service.domain.event.Payment
 import com.devsombrero.food.ordering.system.payment.service.domain.event.PaymentCompletedEvent;
 import com.devsombrero.food.ordering.system.payment.service.domain.event.PaymentEvent;
 import com.devsombrero.food.ordering.system.payment.service.domain.event.PaymentFailedEvent;
+import com.devsombrero.food.ordering.system.payment.service.domain.outbox.model.OrderEventPayload;
 import com.devsombrero.food.ordering.system.payment.service.domain.valueobject.PaymentOrderStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -20,33 +21,6 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 public class PaymentMessagingDataMapper {
-
-    public PaymentResponseAvroModel paymentCompletedEventToPaymentResponseAvroModel(PaymentCompletedEvent paymentCompletedEvent) {
-        return getPaymentResponseAvroModel(
-                paymentCompletedEvent.getPayment(),
-                paymentCompletedEvent.getCreatedAt(),
-                paymentCompletedEvent.getFailureMessages(),
-                paymentCompletedEvent
-        );
-    }
-
-    public PaymentResponseAvroModel paymentFailedEventToPaymentResponseAvroModel(PaymentFailedEvent paymentFailedEvent) {
-        return getPaymentResponseAvroModel(
-                paymentFailedEvent.getPayment(),
-                paymentFailedEvent.getCreatedAt(),
-                paymentFailedEvent.getFailureMessages(),
-                paymentFailedEvent
-        );
-    }
-
-    public PaymentResponseAvroModel paymentCancelledEventToPaymentResponseAvroModel(PaymentCancelledEvent paymentCancelledEvent) {
-        return getPaymentResponseAvroModel(
-                paymentCancelledEvent.getPayment(),
-                paymentCancelledEvent.getCreatedAt(),
-                paymentCancelledEvent.getFailureMessages(),
-                paymentCancelledEvent
-        );
-    }
 
     public PaymentRequest paymentRequestAvroModelToPaymentRequest(PaymentRequestAvroModel paymentRequestAvroModel) {
         return PaymentRequest.builder()
@@ -60,17 +34,17 @@ public class PaymentMessagingDataMapper {
                 .build();
     }
 
-    private PaymentResponseAvroModel getPaymentResponseAvroModel(Payment payment, ZonedDateTime createdAt, List<String> failureMessages, PaymentEvent paymentEvent) {
+    public PaymentResponseAvroModel orderEventPayloadToPaymentResponseAvroModel(String sagaId, OrderEventPayload orderEventPayload) {
         return PaymentResponseAvroModel.newBuilder()
-                .setId(UUID.randomUUID().toString())
-                .setSagaId("")
-                .setPaymentId(payment.getId().getValue().toString())
-                .setCustomerId(payment.getCustomerId().getValue().toString())
-                .setOrderId(payment.getOrderId().getValue().toString())
-                .setPrice(payment.getPrice().getAmount())
-                .setCreatedAt(createdAt.toInstant())
-                .setPaymentStatus(PaymentStatus.valueOf(payment.getPaymentStatus().name()))
-                .setFailureMessages(failureMessages)
+                .setId(sagaId)
+                .setSagaId(sagaId)
+                .setPaymentId(orderEventPayload.getPaymentId())
+                .setCustomerId(orderEventPayload.getCustomerId())
+                .setOrderId(orderEventPayload.getOrderId())
+                .setPrice(orderEventPayload.getPrice())
+                .setCreatedAt(orderEventPayload.getCreatedAt().toInstant())
+                .setPaymentStatus(PaymentStatus.valueOf(orderEventPayload.getPaymentStatus()))
+                .setFailureMessages(orderEventPayload.getFailureMessages())
                 .build();
     }
 }

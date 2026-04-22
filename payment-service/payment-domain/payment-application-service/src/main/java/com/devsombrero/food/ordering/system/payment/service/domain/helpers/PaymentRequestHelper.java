@@ -1,6 +1,8 @@
 package com.devsombrero.food.ordering.system.payment.service.domain.helpers;
 
 import com.devsombrero.food.ordering.system.domain.valueobject.CustomerId;
+import com.devsombrero.food.ordering.system.domain.valueobject.PaymentStatus;
+import com.devsombrero.food.ordering.system.outbox.OutboxStatus;
 import com.devsombrero.food.ordering.system.payment.service.domain.PaymentDomainService;
 import com.devsombrero.food.ordering.system.payment.service.domain.dto.PaymentRequest;
 import com.devsombrero.food.ordering.system.payment.service.domain.entity.CreditEntry;
@@ -8,7 +10,10 @@ import com.devsombrero.food.ordering.system.payment.service.domain.entity.Credit
 import com.devsombrero.food.ordering.system.payment.service.domain.entity.Payment;
 import com.devsombrero.food.ordering.system.payment.service.domain.event.PaymentEvent;
 import com.devsombrero.food.ordering.system.payment.service.domain.exception.PaymentApplicationServiceException;
+import com.devsombrero.food.ordering.system.payment.service.domain.exception.PaymentNotFoundException;
 import com.devsombrero.food.ordering.system.payment.service.domain.mapper.PaymentDataMapper;
+import com.devsombrero.food.ordering.system.payment.service.domain.outbox.model.OrderOutboxMessage;
+import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.message.publisher.PaymentResponseMessagePublisher;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.CreditEntryRepository;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.CreditHistoryRepository;
 import com.devsombrero.food.ordering.system.payment.service.domain.ports.output.repository.PaymentRepository;
@@ -32,58 +37,87 @@ public class PaymentRequestHelper {
     private final PaymentRepository paymentRepository;
     private final CreditEntryRepository creditEntryRepository;
     private final CreditHistoryRepository creditHistoryRepository;
+    private final OrderOutboxHelper orderOutboxHelper;
+    private final PaymentResponseMessagePublisher paymentResponseMessagePublisher;
 
     @Transactional
     public void persistPayment(PaymentRequest paymentRequest) {
+        if (publishIfOutboxMessageProcessedForPayment(paymentRequest, PaymentStatus.COMPLETED)) {
+            log.info("An outbox message for processed with saga id: {} is already saved to database!",
+                    paymentRequest.getSagaId());
+            return;
+        }
+
         log.info("Received payment complete event for order id: {}", paymentRequest.getOrderId());
-
         Payment payment = paymentDataMapper.paymentRequestModelToPayment(paymentRequest);
-        PaymentContext context = buildPaymentContext(payment.getCustomerId());
-
+        CreditEntry creditEntry = getCreditEntry(payment.getCustomerId());
+        List<CreditHistory> creditHistories = getCreditHistory(payment.getCustomerId());
+        List<String> failureMessages = new ArrayList<>();
         PaymentEvent paymentEvent =
-                paymentDomainService.validateAndInitiatePayment(
-                        payment,
-                        context.getCreditEntry(),
-                        context.getCreditHistories(),
-                        context.getFailureMessages()
-                );
+                paymentDomainService.validateAndInitiatePayment(payment, creditEntry, creditHistories, failureMessages);
+        persistDbObjects(payment, creditEntry, creditHistories, failureMessages);
 
-        persistObjects(payment,
-                context.getFailureMessages(),
-                context.getCreditEntry(),
-                context.getCreditHistories());
+        orderOutboxHelper.saveOrderOutboxMessage(paymentDataMapper.paymentEventToOrderEventPayload(paymentEvent),
+                paymentEvent.getPayment().getPaymentStatus(),
+                OutboxStatus.STARTED,
+                UUID.fromString(paymentRequest.getSagaId()));
     }
 
     @Transactional
     public void persistCancelPayment(PaymentRequest paymentRequest) {
+        if (publishIfOutboxMessageProcessedForPayment(paymentRequest, PaymentStatus.CANCELLED)) {
+            log.info("An outbox message for cancelled with saga id: {} is already saved to database!",
+                    paymentRequest.getSagaId());
+            return;
+        }
+
         log.info("Received payment rollback event for order id: {}", paymentRequest.getOrderId());
+        Optional<Payment> paymentResponse = paymentRepository
+                .findByOrderId(UUID.fromString(paymentRequest.getOrderId()));
+        if (paymentResponse.isEmpty()) {
+            log.error("Payment with order id: {} could not be found!", paymentRequest.getOrderId());
+            throw new PaymentNotFoundException("Payment with order id: " +
+                    paymentRequest.getOrderId() + " could not be found!");
+        }
+        Payment payment = paymentResponse.get();
+        CreditEntry creditEntry = getCreditEntry(payment.getCustomerId());
+        List<CreditHistory> creditHistories = getCreditHistory(payment.getCustomerId());
+        List<String> failureMessages = new ArrayList<>();
+        PaymentEvent paymentEvent = paymentDomainService
+                .validateAndCancelPayment(payment, creditEntry, creditHistories, failureMessages);
+        persistDbObjects(payment, creditEntry, creditHistories, failureMessages);
 
-        Payment payment = paymentRepository
-                .findByOrderId(UUID.fromString(paymentRequest.getOrderId()))
-                .orElseThrow(() -> {
-                    log.error("Payment not found for order id: {}", paymentRequest.getOrderId());
-                    return new PaymentApplicationServiceException(
-                            "Payment with order id: " + paymentRequest.getOrderId() + " not found"
-                    );
-                });
+        orderOutboxHelper.saveOrderOutboxMessage(paymentDataMapper.paymentEventToOrderEventPayload(paymentEvent),
+                paymentEvent.getPayment().getPaymentStatus(),
+                OutboxStatus.STARTED,
+                UUID.fromString(paymentRequest.getSagaId()));
 
-        PaymentContext context = buildPaymentContext(payment.getCustomerId());
-
-        PaymentEvent paymentEvent =
-                paymentDomainService.validateAndCancelPayment(
-                        payment,
-                        context.getCreditEntry(),
-                        context.getCreditHistories(),
-                        context.getFailureMessages()
-                );
-
-        persistObjects(payment,
-                context.getFailureMessages(),
-                context.getCreditEntry(),
-                context.getCreditHistories());
     }
 
-    private void persistObjects(Payment payment, List<String> failureMessages, CreditEntry creditEntry, List<CreditHistory> creditHistories) {
+    private CreditEntry getCreditEntry(CustomerId customerId) {
+        Optional<CreditEntry> creditEntry = creditEntryRepository.findByCustomerId(customerId);
+        if (creditEntry.isEmpty()) {
+            log.error("Could not find credit entry for customer: {}", customerId.getValue());
+            throw new PaymentApplicationServiceException("Could not find credit entry for customer: " +
+                    customerId.getValue());
+        }
+        return creditEntry.get();
+    }
+
+    private List<CreditHistory> getCreditHistory(CustomerId customerId) {
+        Optional<List<CreditHistory>> creditHistories = creditHistoryRepository.findByCustomerId(customerId);
+        if (creditHistories.isEmpty()) {
+            log.error("Could not find credit history for customer: {}", customerId.getValue());
+            throw new PaymentApplicationServiceException("Could not find credit history for customer: " +
+                    customerId.getValue());
+        }
+        return creditHistories.get();
+    }
+
+    private void persistDbObjects(Payment payment,
+                                  CreditEntry creditEntry,
+                                  List<CreditHistory> creditHistories,
+                                  List<String> failureMessages) {
         paymentRepository.save(payment);
         if (failureMessages.isEmpty()) {
             creditEntryRepository.save(creditEntry);
@@ -91,29 +125,17 @@ public class PaymentRequestHelper {
         }
     }
 
-    private List<CreditHistory> getCreditHistory(CustomerId customerId) {
-        Optional<List<CreditHistory>> creditHistories = creditHistoryRepository.findByCustomerId(customerId);
-        if (creditHistories.isEmpty()) {
-            log.error("Could not find credit history for customer id: {}", customerId.getValue());
-            throw new PaymentApplicationServiceException("Could not find credit history for customer id " + customerId.getValue());
+    private boolean publishIfOutboxMessageProcessedForPayment(PaymentRequest paymentRequest,
+                                                              PaymentStatus paymentStatus) {
+        Optional<OrderOutboxMessage> orderOutboxMessage =
+                orderOutboxHelper.getCompletedOrderOutboxMessageBySagaIdAndPaymentStatus(
+                        UUID.fromString(paymentRequest.getSagaId()),
+                        paymentStatus);
+        if (orderOutboxMessage.isPresent()) {
+            paymentResponseMessagePublisher.publish(orderOutboxMessage.get(), orderOutboxHelper::updateOutboxMessage);
+            return true;
         }
-        return creditHistories.get();
+        return false;
     }
 
-    private CreditEntry getCreditEntry(CustomerId customerId) {
-        Optional<CreditEntry> creditEntry = creditEntryRepository.findByCustomerId(customerId);
-        if (creditEntry.isEmpty()) {
-            log.error("Could not find credit entry for customer: {}", customerId.getValue());
-            throw new PaymentApplicationServiceException("Could not find credit entry for customer: " + customerId.getValue());
-        }
-        return creditEntry.get();
-    }
-
-    private PaymentContext buildPaymentContext(CustomerId customerId) {
-        CreditEntry creditEntry = getCreditEntry(customerId);
-        List<CreditHistory> creditHistories = getCreditHistory(customerId);
-        List<String> failureMessages = new ArrayList<>();
-
-        return new PaymentContext(creditEntry, creditHistories, failureMessages);
-    }
 }
