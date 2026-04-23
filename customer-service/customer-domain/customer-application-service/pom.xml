@@ -11,6 +11,16 @@
     <dependencies>
         <dependency>
             <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>saga</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
+            <artifactId>outbox</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.devsombrero.food.ordering.system</groupId>
             <artifactId>customer-domain-core</artifactId>
         </dependency>
 
