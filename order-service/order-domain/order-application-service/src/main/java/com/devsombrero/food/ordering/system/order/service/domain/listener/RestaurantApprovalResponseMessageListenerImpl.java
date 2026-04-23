@@ -1,10 +1,8 @@
 package com.devsombrero.food.ordering.system.order.service.domain.listener;
 
 import com.devsombrero.food.ordering.system.domain.logging.LoggerInterface;
-import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.PaymentResponse;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.RestaurantApprovalResponse;
-import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCancelledEvent;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.input.restaurantapproval.RestaurantApprovalResponseMessageListener;
+import com.devsombrero.food.ordering.system.order.service.domain.ports.input.message.listener.restaurantapproval.RestaurantApprovalResponseMessageListener;
 import com.devsombrero.food.ordering.system.order.service.domain.saga.OrderApprovalSaga;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

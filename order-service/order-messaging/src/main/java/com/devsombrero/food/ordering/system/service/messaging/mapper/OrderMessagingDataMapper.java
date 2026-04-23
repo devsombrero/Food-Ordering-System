@@ -1,6 +1,7 @@
 package com.devsombrero.food.ordering.system.service.messaging.mapper;
 
 import com.devsombrero.food.ordering.system.kafka.order.avro.model.*;
+import com.devsombrero.food.ordering.system.order.service.domain.dto.message.CustomerModel;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.PaymentResponse;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.RestaurantApprovalResponse;
 import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
@@ -134,5 +135,14 @@ public class OrderMessagingDataMapper {
                .setPrice(orderApprovalEventPayload.getPrice())
                .setCreatedAt(orderApprovalEventPayload.getCreatedAt().toInstant())
                .build();
+    }
+
+    public CustomerModel customerAvroModeltoCustomerModel(CustomerAvroModel customerAvroModel) {
+        return CustomerModel.builder()
+                .id(customerAvroModel.getId())
+                .username(customerAvroModel.getUsername())
+                .firstName(customerAvroModel.getFirstName())
+                .lastName(customerAvroModel.getLastName())
+                .build();
     }
 }

@@ -4,7 +4,7 @@ import com.devsombrero.food.ordering.system.kafka.consumer.KafkaConsumer;
 import com.devsombrero.food.ordering.system.kafka.order.avro.model.OrderApprovalStatus;
 import com.devsombrero.food.ordering.system.kafka.order.avro.model.RestaurantApprovalResponseAvroModel;
 import com.devsombrero.food.ordering.system.order.service.domain.exception.OrderNotFoundException;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.input.restaurantapproval.RestaurantApprovalResponseMessageListener;
+import com.devsombrero.food.ordering.system.order.service.domain.ports.input.message.listener.restaurantapproval.RestaurantApprovalResponseMessageListener;
 import com.devsombrero.food.ordering.system.service.messaging.mapper.OrderMessagingDataMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -2,8 +2,7 @@ package com.devsombrero.food.ordering.system.order.service.domain.listener;
 
 import com.devsombrero.food.ordering.system.domain.logging.LoggerInterface;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.message.response.PaymentResponse;
-import com.devsombrero.food.ordering.system.order.service.domain.event.OrderPaidEvent;
-import com.devsombrero.food.ordering.system.order.service.domain.ports.input.message.listener.PaymentResponseMessageListener;
+import com.devsombrero.food.ordering.system.order.service.domain.ports.input.message.listener.payment.PaymentResponseMessageListener;
 import com.devsombrero.food.ordering.system.order.service.domain.saga.OrderPaymentSaga;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

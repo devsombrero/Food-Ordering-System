@@ -5,11 +5,9 @@ import com.devsombrero.food.ordering.system.order.service.domain.dto.create.Crea
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.request.OrderAddressRequest;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.request.OrderItemRequest;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.create.response.CreateOrderResponse;
+import com.devsombrero.food.ordering.system.order.service.domain.dto.message.CustomerModel;
 import com.devsombrero.food.ordering.system.order.service.domain.dto.track.response.TrackOrderResponse;
-import com.devsombrero.food.ordering.system.order.service.domain.entity.Order;
-import com.devsombrero.food.ordering.system.order.service.domain.entity.OrderItem;
-import com.devsombrero.food.ordering.system.order.service.domain.entity.Product;
-import com.devsombrero.food.ordering.system.order.service.domain.entity.Restaurant;
+import com.devsombrero.food.ordering.system.order.service.domain.entity.*;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCancelledEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderCreatedEvent;
 import com.devsombrero.food.ordering.system.order.service.domain.event.OrderPaidEvent;
@@ -100,6 +98,16 @@ public class OrderDataMapper {
                 .createdAt(orderPaidEvent.getCreatedAt())
                 .build();
     }
+
+    public Customer customerModelToCustomer(CustomerModel customerModel) {
+        return new Customer(
+                new CustomerId(UUID.fromString(customerModel.getId())),
+                customerModel.getUsername(),
+                customerModel.getFirstName(),
+                customerModel.getLastName()
+        );
+    }
+
     private List<OrderItem> orderItemsToOrderItemsEntities(@NotNull List<OrderItemRequest> items) {
         return items.stream()
                 .map(orderItem -> OrderItem.Builder.builder()
