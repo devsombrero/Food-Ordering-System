@@ -1,87 +1,87 @@
 # Food Ordering System - Local Infrastructure Setup
 
-Este repositorio contem a infraestrutura e configuracao local baseada em Kubernetes para rodar o Food Ordering System. O ambiente utiliza Helm para o Confluent Kafka, e arquivos de manifestos YAML para provisionar o PostgreSQL, o cliente do Kafka e os microsservicos.
+This repository contains the infrastructure and local configuration based on Kubernetes to run the Food Ordering System. The environment uses Helm for Confluent Kafka, and YAML manifest files to provision PostgreSQL, the Kafka client, and the microservices.
 
-## Pre-requisitos
+## Prerequisites
 
-Certifique-se de ter as seguintes ferramentas instaladas e configuradas na sua maquina:
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (ou Minikube/Kind) com Kubernetes ativado.
-- [kubectl](https://kubernetes.io/docs/tasks/tools/) configurado para o seu cluster local.
-- [Helm](https://helm.sh/docs/intro/install/) instalado.
+Make sure you have the following tools installed and configured on your machine:
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Minikube/Kind) with Kubernetes enabled.
+- [kubectl](https://kubernetes.io/docs/tasks/tools/) configured for your local cluster.
+- [Helm](https://helm.sh/docs/intro/install/) installed.
 - Git.
 
 ---
 
-## Passo a Passo para Subir o Ambiente
+## Step-by-Step to Set Up the Environment
 
-Siga os passos abaixo na ordem para garantir que a infraestrutura suba corretamente antes das aplicacoes tentarem se conectar.
+Follow the steps below in order to ensure that the infrastructure comes up correctly before the applications try to connect.
 
-### 1. Clonar o Chart do Confluent Kafka
-Primeiro, clone o repositorio oficial de charts Helm da Confluent:
+### 1. Clone the Confluent Kafka Chart
+First, clone the official Confluent Helm charts repository:
 git clone https://github.com/confluentinc/cp-helm-charts
 
-### 2. Instalar o Kafka via Helm
-Acesse o diretorio clonado ou aponte diretamente para a pasta no momento da instalacao. Para instalar a versao 0.6.0 do Kafka no seu cluster local, execute:
+### 2. Install Kafka via Helm
+Access the cloned directory or point directly to the folder at installation time. To install version 0.6.0 of Kafka on your local cluster, run:
 helm install local-confluent-kafka ./cp-helm-charts --version 0.6.0
 
-> Nota: Aguarde alguns minutos ate que todos os pods do Zookeeper e Kafka estejam com o status Running e Ready. Verifique com kubectl get pods -w.
+> Note: Wait a few minutes until all Zookeeper and Kafka pods are in Running and Ready status. Check with kubectl get pods -w.
 
-### 3. Banco de Dados (PostgreSQL)
-Suba o deployment e o servico do PostgreSQL:
+### 3. Database (PostgreSQL)
+Bring up the PostgreSQL deployment and service:
 kubectl apply -f postgres-deployment.yml
 
-### 4. Cliente Kafka (Para criacao de topicos)
-Suba o pod cliente que usaremos para gerenciar os topicos do Kafka:
+### 4. Kafka Client (For topic creation)
+Bring up the client pod that we will use to manage Kafka topics:
 kubectl apply -f kafka-client.yml
 
-### 5. Criar os Topicos do Kafka
-Como o comando kubectl cp pode apresentar instabilidade com arquivos .sh em alguns terminais Windows, a abordagem mais confiavel e entrar no container interativamente e colar os comandos.
+### 5. Create the Kafka Topics
+Since the kubectl cp command can be unstable with .sh files in some Windows terminals, the most reliable approach is to enter the container interactively and paste the commands.
 
-1. Acesse o terminal do pod kafka-client:
+1. Access the kafka-client pod terminal:
    ```kubectl exec -it kafka-client -- /bin/bash```
 
-2. Dentro do pod, copie e cole os comandos abaixo para limpar (caso existam) e criar os topicos necessarios com fator de replicacao 1:
+2. Inside the pod, copy and paste the commands below to clean up (if they exist) and create the necessary topics with replication factor 1:
 
 ```
-# Deletar topicos existentes (limpeza)
+# Delete existing topics (cleanup)
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic payment-request --delete --if-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic payment-response --delete --if-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic restaurant-approval-request --delete --if-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic restaurant-approval-response --delete --if-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic customer --delete --if-exists
 
-# Criar os topicos novos
+# Create the new topics
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic customer --create --partitions 3 --replication-factor 1 --if-not-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic payment-request --create --partitions 3 --replication-factor 1 --if-not-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic payment-response --create --partitions 3 --replication-factor 1 --if-not-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic restaurant-approval-request --create --partitions 3 --replication-factor 1 --if-not-exists
 kafka-topics --bootstrap-server local-confluent-kafka-cp-kafka-headless:9092 --topic restaurant-approval-response --create --partitions 3 --replication-factor 1 --if-not-exists
 ```
-3. Digite exit para sair do pod e voltar ao seu terminal local.
+3. Type exit to exit the pod and return to your local terminal.
 
-### 6. Subir os Microsservicos
-Agora que a infraestrutura base (Kafka + Topicos + Banco) esta 100% pronta e configurada, suba todos os deployments da aplicacao (Order, Payment, Restaurant e Customer):
+### 6. Bring Up the Microservices
+Now that the base infrastructure (Kafka + Topics + Database) is 100% ready and configured, bring up all the application deployments (Order, Payment, Restaurant, and Customer):
 ```kubectl apply -f application-deployment-local.yml```
 
 ---
 
-## Como Limpar o Ambiente (Reset)
+## How to Clean the Environment (Reset)
 
-Se precisar destruir o ambiente para comecar do zero (ex: erros de conexao por arquivos antigos presos em cache/disco), execute:
+If you need to destroy the environment to start from scratch (e.g., connection errors due to old files stuck in cache/disk), run:
 
-### 1. Desinstalar o Kafka
+### 1. Uninstall Kafka
 ```
 helm uninstall local-confluent-kafka
 ```
 
-### 2. Deletar os Deployments da aplicacao e infraestrutura
+### 2. Delete the Application and Infrastructure Deployments
 ```
 kubectl delete -f application-deployment-local.yml
 kubectl delete -f postgres-deployment.yml
 kubectl delete -f kafka-client.yml
 ```
 
-### 3. Limpar os volumes persistentes (CRITICO: apaga dados antigos do Kafka e Postgres)
+### 3. Clean the Persistent Volumes (CRITICAL: deletes old data from Kafka and Postgres)
 ```kubectl delete pvc --all```
 
-Apos executar os comandos de limpeza, voce pode iniciar o Passo a Passo novamente.
+After running the cleanup commands, you can start the Step-by-Step again.
